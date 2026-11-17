@@ -42,6 +42,9 @@ export const projects: Project[] = [
     ],
     links: [
       { label: "Open live site", href: "https://mane-oggarane-staging-ajay-b-j.vercel.app", note: "Payments in test mode, no real orders" },
+      { label: "Code on GitHub", href: "https://github.com/ajaybj0204/mane-oggarane-staging" },
+      { label: "Oggattu Pay demo", href: "https://oggattu-pay.vercel.app", note: "My zero-fee UPI checkout, test mode" },
+      { label: "Oggattu Pay code", href: "https://github.com/ajaybj0204/oggattu-pay" },
     ],
     flow: {
       title: "How an order flows",
@@ -92,6 +95,7 @@ export const projects: Project[] = [
           "Keeping client and server totals consistent once coupons, fees and rewards interact",
           "Making the public site safe to share: a test-mode banner, test-only payments and no real orders",
           "Adding a second payment method (direct UPI) without a database migration, reusing the existing pay-exactly-once logic",
+          "Safe clean-up of abandoned orders: a nightly job checks Razorpay before releasing anything. When the test API keys stopped working, it left the orders untouched instead of cancelling them blind; once new keys were in, it confirmed no payment existed and released them",
         ],
       },
       {
@@ -141,6 +145,7 @@ export const projects: Project[] = [
       "Google OAuth",
       "Gemini API",
       "Vercel",
+      "Supabase pg_cron",
       "GitHub Actions",
       "Vitest",
       "Chrome Extension (MV3)",
@@ -156,12 +161,15 @@ export const projects: Project[] = [
       { src: "/images/careerflow-features.webp", alt: "Feature grid: Gmail tracking, tailored resumes, workspaces, interviews, strategy, privacy", caption: "The six parts of the product working around one profile and one application database", width: 1286, height: 590 },
       { src: "/images/careerflow-login.webp", alt: "Sign-in card with Continue with Google button", caption: "Google sign-in; Gmail access is asked for separately, only if you choose to connect it", width: 1286, height: 666 },
     ],
-    links: [{ label: "Open CareerFlow AI", href: "https://careerflow-ajaybj.vercel.app", note: "Sign in with Google" }],
+    links: [
+      { label: "Open CareerFlow AI", href: "https://careerflow-ajaybj.vercel.app", note: "Sign in with Google" },
+      { label: "Code on GitHub", href: "https://github.com/ajaybj0204/careerflow-ai" },
+    ],
     flow: {
       title: "How an application gets tracked without me typing anything",
       layers: [
         { label: "Gmail (read-only)", items: ["Confirmation emails", "Recruiter replies", "Assessments & interviews", "Offers & rejections"] },
-        { label: "Background jobs", items: ["GitHub Actions every 15 min", "Gmail History API sync", "Job queue with retries & backoff", "Time-budgeted for serverless"] },
+        { label: "Background jobs", items: ["Supabase pg_cron every 15 min", "Gmail History API sync", "Job queue with retries & backoff", "Time-budgeted & resumable"] },
         { label: "Classify & match", items: ["Rules for LinkedIn, Indeed, ATS formats", "Gemini only with consent", "Match to existing application", "Unclear → Needs Review"] },
         { label: "Your pipeline", items: ["Applications & statuses", "Timeline & reminders", "Tailored resumes & prep", "Analytics & strategy"] },
       ],
@@ -177,7 +185,7 @@ export const projects: Project[] = [
         bullets: [
           "Google sign-in with every user's data isolated by Postgres row-level security across 60 tables",
           "Gmail connection with read-only access; Google tokens stored encrypted (AES-256-GCM)",
-          "Historical import of the last 90 days, then incremental sync every 15–30 minutes, with no browser open",
+          "Historical import of the last 90 days, then incremental sync every 15 minutes, with no browser open",
           "Email classifier for LinkedIn, Indeed, Keka, SmartRecruiters, iCIMS and generic confirmations, interviews, assessments, offers and rejections",
           "Safe automation: high-impact changes (rejection, offer) need strong evidence; anything unclear goes to a Needs Review queue",
           "Resume tailoring and cover letters with Gemini, checked so AI rewording can't add skills, numbers or employers",
@@ -193,9 +201,9 @@ export const projects: Project[] = [
           "Database & auth: Supabase Postgres with row-level security, Supabase Auth (Google), Supabase Storage; postgres.js in production, PGlite for local runs and tests",
           "Google: Gmail API (OAuth, History API, read-only scope), Google Cloud OAuth consent setup",
           "AI: Google Gemini API with automatic model fallback; AI processing of emails only with the user's consent",
-          "Background work: a database job queue with leasing, retries and backoff, driven by GitHub Actions (every 15 min) and Vercel Cron (daily backup)",
+          "Background work: a database job queue with leasing, retries and backoff, driven by Supabase pg_cron every 15 minutes (its token is kept in Supabase Vault; the app stores only a hash), with GitHub Actions and Vercel Cron as backups",
           "Hosting & CI: Vercel (Mumbai region), GitHub, GitHub Actions for CI and scheduling",
-          "Quality: Vitest with 57 automated tests, Zod validation, TypeScript type-checking",
+          "Quality: Vitest with 75 automated tests, Zod validation, TypeScript type-checking",
           "Monorepo: npm workspaces (web app, worker, Chrome extension, shared packages)",
         ],
       },
@@ -218,6 +226,10 @@ export const projects: Project[] = [
           "A Gemini model was retired: added automatic fallback to newer models",
           "LinkedIn changed its email layout, so applications landed in review: rewrote the parser against the real format and re-processed the queue (38 → 105 applications)",
           "Sign-in redirect and OAuth callback mismatches between Supabase, Google Cloud and Vercel",
+          "A stuck sync loop: after an 8-day backlog built up, every run hit the 60-second serverless limit before saving its place and started over. I made sync time-budgeted and resumable, and it now skips already-processed emails before downloading them, which also stopped the Gmail quota errors",
+          "Gemini took about 50 seconds per unclear email, so one email used a whole run: I capped AI sorting at 12 seconds with the rule-based result as the fallback",
+          "An AI-labelled interview format (\"Virtual\") failed a database check and broke every sync: AI output is now mapped to the allowed values",
+          "GitHub Actions' free \"every 15 minutes\" schedule actually ran every 4–8 hours: I moved scheduling to Supabase pg_cron and kept GitHub Actions as a backup",
         ],
       },
       {
@@ -471,53 +483,66 @@ export const projects: Project[] = [
   {
     slug: "explorexdeals",
     title: "ExploreXDeals",
-    tagline: "Online store & digital-product experiments",
-    status: "experiment",
-    statusNote: "Ongoing side business · no results claimed",
-    categories: ["Business & Product"],
+    tagline: "My own online store: ExploreX Wear activewear + ExploreX Tech gadgets",
+    status: "live",
+    statusNote: "Live store at explorexdeals.com · no sales figures claimed",
+    categories: ["Full-stack", "Business & Product"],
     summary:
-      "My ₹0-upfront online-business lab: a Shopify gadget store plus digital products on SuperProfile, used to test pricing, checkout, delivery, promotion and customer communication end to end.",
-    role: "Everything: product selection, store and sales-page setup, pricing, marketing content and customer communication.",
-    tools: ["Shopify", "SuperProfile", "Meta ads", "AI content"],
+      "An online store I run for two lines in one cart: ExploreX Wear (activewear designed in-house) and ExploreX Tech (everyday gadgets). It started on Shopify; I rebuilt it as my own Next.js store with its own checkout, payments, shipping, admin and retention tools. Digital products are sold separately on SuperProfile.",
+    role: "Everything: product selection, pricing, store design, checkout and shipping rules, marketing content and customer communication. I built the custom store with AI-assisted development and tested the flows myself.",
+    aiAssisted:
+      "Code was generated and refactored with Claude (Claude Code). I set the requirements and business rules (fees, coupons, consent, what gets stored), reviewed changes and tested checkout, orders and the admin before each deploy.",
+    tools: ["Next.js 16", "Tailwind CSS 4", "Three.js (React Three Fiber)", "Supabase", "Razorpay", "Shiprocket", "GA4 & Meta Pixel", "Vercel", "SuperProfile"],
     cover: {
-      src: "/images/explorexdeals-store.webp",
-      alt: "ExploreXDeals Shopify store home page with headphones offer banner",
+      src: "/images/explorexdeals-home.webp",
+      alt: "ExploreXDeals home page: 'Gear up. Stand out.' headline next to a 3D lime-green X",
       width: 1286,
-      height: 582,
+      height: 720,
     },
     gallery: [
-      { src: "/images/explorexdeals-store.webp", alt: "Shopify store home page", caption: "Shopify storefront: gadgets and audio, free-shipping threshold, bundled freebie offer", width: 1286, height: 582 },
+      { src: "/images/explorexdeals-home.webp", alt: "Store home page with 3D hero", caption: "Home page with a 3D hero, built in Next.js with React Three Fiber", width: 1286, height: 720 },
+      { src: "/images/explorexdeals-shop.webp", alt: "Shop page with filters, search and product cards", caption: "Shop: wear and tech in one catalogue, with category filters, search, price and sort", width: 1286, height: 720 },
+      { src: "/images/explorexdeals-store.webp", alt: "Earlier Shopify store home page", caption: "Where it started: the earlier Shopify version of the store", width: 1286, height: 582 },
       { src: "/images/mega-bundle.webp", alt: "11-in-1 Mega Bundle cover", caption: "Digital products sold through SuperProfile with automated delivery", width: 1280, height: 720 },
     ],
     links: [
       { label: "Visit explorexdeals.com", href: "https://explorexdeals.com" },
+      { label: "Code on GitHub", href: "https://github.com/ajaybj0204/explorexdeals" },
       { label: "Digital products store", href: "https://superprofile.bio/explorexplorer" },
     ],
     flow: {
-      title: "Experiment loop",
+      title: "How an order flows",
       layers: [
-        { label: "Idea", items: ["Product / offer", "Price point", "Target buyer"] },
-        { label: "Build", items: ["Store or sales page", "Checkout & payments", "Automated delivery"] },
-        { label: "Promote", items: ["Instagram / Facebook / Shorts", "Small paid test", "Bundles & bonuses"] },
-        { label: "Learn", items: ["Clicks vs checkouts", "Customer questions", "Change one thing, repeat"] },
+        { label: "Shopper", items: ["Wear + tech in one bag", "\"Build the fit\" looks", "Wishlist & search", "Track my order"] },
+        { label: "Next.js store (Vercel)", items: ["Prices re-checked on the server", "Coupons & first-order check", "Marketing consent at checkout", "Order emails"] },
+        { label: "Payments & shipping", items: ["Razorpay (UPI, cards, netbanking)", "Cash on delivery with a fee", "Shiprocket shipping", "Tracking link after order"] },
+        { label: "Data & admin", items: ["Supabase orders & customers", "Admin dashboard & invoices", "Reviews with approval", "Abandoned-cart reminders"] },
       ],
     },
     sections: [
       {
         heading: "Why I run it",
         body:
-          "I wanted to understand online commerce from the merchant's side, not just the payments side I saw at work. So I run small, low-cost experiments: pick a product, build the page, set the price, take payment, deliver, promote, and see what customers actually do.",
+          "I wanted to understand online commerce from the merchant's side, not just the payments side I saw at work. So I run the whole loop myself: pick products, set prices, take payment, ship, handle returns, promote, and see what customers actually do.",
       },
       {
-        heading: "What it covers",
+        heading: "From Shopify to my own store",
+        body:
+          "The store began on Shopify. I then rebuilt it as a custom Next.js site, so the checkout, payment and shipping rules, customer data and design are all mine to change. The current catalogue lists over 200 products across the wear and tech lines.",
+      },
+      {
+        heading: "What I built",
         bullets: [
-          "Digital product ideation and creation (ebooks and bundles)",
-          "Landing pages and sales pages on Shopify and SuperProfile",
-          "Pricing experiments, e.g. bundle pricing and launch discounts",
-          "Checkout, payment and automated digital delivery workflows",
-          "Customer communication and support",
-          "Social-media promotion and small paid campaigns with a tight budget",
-          "Watching conversion: where people drop between visit, checkout and payment",
+          "Storefront with a 3D hero, \"Build the fit\" outfit bundles (wear + matching tech at a bundle discount), collections, budget filters and deals",
+          "One cart for both lines, with wishlist, search, sort and price filters",
+          "Checkout with Razorpay (UPI, cards, netbanking) or cash on delivery, with a COD fee to nudge online payment",
+          "Coupon codes with server-side rules, e.g. a first-order discount checked against past orders",
+          "Orders, customers and opted-in subscribers saved to Supabase; marketing consent asked at checkout",
+          "Shiprocket shipping and a customer order-tracking page",
+          "Product reviews that go live only after approval, shown as testimonials",
+          "Abandoned-cart capture with reminders",
+          "Admin dashboard: orders, customers, CSV export, printable invoices and a Shiprocket connection check",
+          "GA4 and Meta Pixel for measuring visits and checkouts",
         ],
       },
       {
@@ -532,12 +557,13 @@ export const projects: Project[] = [
       {
         heading: "Honest status",
         body:
-          "This is an ongoing experiment, not a proven business. I'm not quoting sales or follow-on numbers here. What I can show is the full workflow, set up and run by me, and what I learned from it.",
+          "The store is live, but I'm not quoting sales, traffic or customer numbers here. What I can show is the whole workflow, built and run by me, and what I learned from it.",
       },
       {
         heading: "What I learned",
         bullets: [
           "Checkout friction is real: every extra field and step costs buyers",
+          "Owning the store means owning the edge cases: COD rules, coupons, returns and shipping all need clear rules before launch",
           "Small budgets force discipline: test one variable at a time",
           "Product quality checks must come before launch, not after the first complaint",
         ],
