@@ -507,7 +507,6 @@ export const projects: Project[] = [
     ],
     links: [
       { label: "Visit explorexdeals.com", href: "https://explorexdeals.com" },
-      { label: "Code on GitHub", href: "https://github.com/ajaybj0204/explorexdeals" },
       { label: "Digital products store", href: "https://superprofile.bio/explorexplorer" },
     ],
     flow: {
