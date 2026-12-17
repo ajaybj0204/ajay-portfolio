@@ -50,6 +50,12 @@ export const journey: JourneyItem[] = [
     kind: "build",
   },
   {
+    when: "Nov 2026",
+    title: "ExploreXDeals goes live",
+    body: "Moved my store off Shopify to my own Next.js site and took it live at explorexdeals.com: Razorpay and cash on delivery, Shiprocket shipping, phone/email login, combo offers, an admin with Excel product import, and nightly backups.",
+    kind: "build",
+  },
+  {
     when: "Next",
     title: "Finishing what's in progress",
     body: "Build the Power BI report, rebuild the reconciliation logic myself, and deepen SQL for analyst roles.",

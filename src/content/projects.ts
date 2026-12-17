@@ -397,16 +397,17 @@ export const projects: Project[] = [
     role: "Everything: product selection, pricing, store design, checkout and shipping rules, marketing content and customer communication. I built the custom store with AI-assisted development and tested the flows myself.",
     aiAssisted:
       "Code was generated and refactored with Claude (Claude Code). I set the requirements and business rules (fees, coupons, consent, what gets stored), reviewed changes and tested checkout, orders and the admin before each deploy.",
-    tools: ["Next.js 16", "Tailwind CSS 4", "Three.js (React Three Fiber)", "Supabase", "Razorpay", "Shiprocket", "GA4 & Meta Pixel", "Vercel", "SuperProfile"],
+    tools: ["Next.js 16", "Tailwind CSS 4", "Motion", "Supabase", "Razorpay", "Shiprocket", "SMS & email login", "GA4 & Meta Pixel", "GitHub Actions", "Vercel", "SuperProfile"],
     cover: {
       src: "/images/explorexdeals-home.webp",
-      alt: "ExploreXDeals home page: 'Gear up. Stand out.' headline next to a 3D lime-green X",
+      alt: "ExploreXDeals home page: 'Gear up. Stand out.' headline next to a turning carousel of tees and the P9 headphones",
       width: 1286,
       height: 720,
     },
     gallery: [
-      { src: "/images/explorexdeals-home.webp", alt: "Store home page with 3D hero", caption: "Home page with a 3D hero, built in Next.js with React Three Fiber", width: 1286, height: 720 },
-      { src: "/images/explorexdeals-shop.webp", alt: "Shop page with filters, search and product cards", caption: "Shop: wear and tech in one catalogue, with category filters, search, price and sort", width: 1286, height: 720 },
+      { src: "/images/explorexdeals-home.webp", alt: "Store home page with a 3D product carousel", caption: "Home page: real product photos on a turning 3D carousel (CSS 3D, no heavy 3D library)", width: 1286, height: 720 },
+      { src: "/images/explorexdeals-shop.webp", alt: "Shop All page header with store perks and gadget photos", caption: "Shop: wear and tech in one catalogue, with category filters, search, price and sort", width: 1286, height: 720 },
+      { src: "/images/explorexdeals-combos.webp", alt: "Combo offers page: Better together", caption: "Combo offers: a tee + gadget at one fixed price, with the discount worked out on the server", width: 1286, height: 720 },
       { src: "/images/explorexdeals-store.webp", alt: "Earlier Shopify store home page", caption: "Where it started: the earlier Shopify version of the store", width: 1286, height: 582 },
       { src: "/images/mega-bundle.webp", alt: "11-in-1 Mega Bundle cover", caption: "Digital products sold through SuperProfile with automated delivery", width: 1280, height: 720 },
     ],
@@ -417,10 +418,10 @@ export const projects: Project[] = [
     flow: {
       title: "How an order flows",
       layers: [
-        { label: "Shopper", items: ["Wear + tech in one bag", "\"Build the fit\" looks", "Wishlist & search", "Track my order"] },
+        { label: "Shopper", items: ["Wear + tech in one bag", "Combos & \"Build the fit\" looks", "Phone or email login", "Track my order"] },
         { label: "Next.js store (Vercel)", items: ["Prices re-checked on the server", "Coupons & first-order check", "Marketing consent at checkout", "Order emails"] },
         { label: "Payments & shipping", items: ["Razorpay (UPI, cards, netbanking)", "Cash on delivery with a fee", "Shiprocket shipping", "Tracking link after order"] },
-        { label: "Data & admin", items: ["Supabase orders & customers", "Admin dashboard & invoices", "Reviews with approval", "Abandoned-cart reminders"] },
+        { label: "Data & admin", items: ["Supabase orders & customers", "Admin dashboard, invoices & Excel import", "Reviews with approval", "Nightly backups & uptime checks"] },
       ],
     },
     sections: [
@@ -432,20 +433,25 @@ export const projects: Project[] = [
       {
         heading: "From Shopify to my own store",
         body:
-          "The store began on Shopify. I then rebuilt it as a custom Next.js site, so the checkout, payment and shipping rules, customer data and design are all mine to change. The current catalogue lists over 200 products across the wear and tech lines.",
+          "The store began on Shopify. I then rebuilt it as a custom Next.js site, so the checkout, payment and shipping rules, customer data and design are all mine to change. I then narrowed the catalogue to a focused range: printed and performance tees, activewear and a handful of own-brand gadgets (about 30 products), plus fixed-price combos.",
       },
       {
         heading: "What I built",
         bullets: [
-          "Storefront with a 3D hero, \"Build the fit\" outfit bundles (wear + matching tech at a bundle discount), collections, budget filters and deals",
+          "Storefront with a turning 3D product carousel, reels, collections, budget filters and deals",
+          "Combo offers and \"Build the fit\" looks: a tee + gadget at one fixed price, with the discount recalculated on the server",
           "One cart for both lines, with wishlist, search, sort and price filters",
           "Checkout with Razorpay (UPI, cards, netbanking) or cash on delivery, with a COD fee to nudge online payment",
           "Coupon codes with server-side rules, e.g. a first-order discount checked against past orders",
+          "Customer login with a mobile OTP or email, so details are saved and orders can be tracked",
           "Orders, customers and opted-in subscribers saved to Supabase; marketing consent asked at checkout",
           "Shiprocket shipping and a customer order-tracking page",
           "Product reviews that go live only after approval, shown as testimonials",
           "Abandoned-cart capture with reminders",
-          "Admin dashboard: orders, customers, CSV export, printable invoices and a Shiprocket connection check",
+          "Admin dashboard: orders, customers, returns, CSV export, printable invoices and a Shiprocket connection check",
+          "Bulk product upload from an Excel template, with photos matched to products automatically",
+          "Clear returns rules: 7 days on clothing; gadgets replaced if reported within 24 hours with an unboxing video",
+          "Installable as an app on phones, with nightly encrypted database backups and an uptime check on GitHub Actions",
           "GA4 and Meta Pixel for measuring visits and checkouts",
         ],
       },
