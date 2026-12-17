@@ -30,3 +30,9 @@
   from = "/index.html"
   to = "/"
   status = 301
+
+# Ajay AutoFlow was retired on 2026-12-17: old case-study links go to the home page.
+[[redirects]]
+  from = "/projects/ajay-autoflow"
+  to = "/#projects"
+  status = 301

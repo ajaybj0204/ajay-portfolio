@@ -1,6 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/data-projects.html", "destination": "/data-projects", "permanent": true }
+    {
+      "source": "/data-projects.html",
+      "destination": "/data-projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/ajay-autoflow",
+      "destination": "/#projects",
+      "permanent": true
+    }
   ]
 }
